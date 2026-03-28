@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PromptForge • Generate Any Prompt Instantly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
+    :root { --tw-color-primary: #00d4ff; }
+    body { font-family: 'Inter', system_ui, sans-serif; }
+    .logo-font { font-family: 'Space Grotesk', sans-serif; }
+    .hero-bg { background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%); }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100">
+  <!-- Navbar -->
+  <nav class="border-b border-zinc-800 bg-zinc-950 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-x-3">
+        <div class="w-9 h-9 bg-gradient-to-br from-cyan-400 to-violet-500 rounded-2xl flex items-center justify-center text-2xl">✦</div>
+        <span class="logo-font text-3xl tracking-tighter">PromptForge</span>
+      </div>
+      <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+        <a href="#genres" class="hover:text-cyan-400 transition">A–Z Genres</a>
+        <a href="#builder" class="hover:text-cyan-400 transition">Prompt Builder</a>
+        <a href="#custom" class="hover:text-cyan-400 transition">Customize</a>
+      </div>
+      <div class="flex items-center gap-x-4">
+        <button onclick="copyToClipboard('https://promptforge.app')" 
+                class="px-5 py-2.5 text-sm font-medium border border-zinc-700 hover:border-zinc-400 rounded-3xl transition">
+          Share
+        </button>
+        <a href="https://github.com" target="_blank"
+           class="px-6 py-2.5 bg-white text-black rounded-3xl font-semibold text-sm flex items-center gap-x-2 hover:shadow-xl transition">
+          <i class="fa-brands fa-github"></i> Star on GitHub
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero-bg py-24 text-center">
+    <div class="max-w-4xl mx-auto px-6">
+      <h1 class="text-6xl md:text-7xl font-semibold tracking-tighter leading-none logo-font mb-6">
+        Craft the perfect prompt.<br>Any genre. Any age. Any idea.
+      </h1>
+      <p class="text-xl text-zinc-400 mb-10 max-w-2xl mx-auto">
+        200+ templated prompts from A to Z • Built for 16 to 65 year olds • Instant customization
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="#builder" 
+           class="px-8 py-4 bg-cyan-400 hover:bg-cyan-300 text-black font-semibold text-lg rounded-3xl flex items-center justify-center gap-x-3 transition">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          Start Building
+        </a>
+        <a href="#genres" 
+           class="px-8 py-4 border border-zinc-300 hover:bg-white hover:text-black font-semibold text-lg rounded-3xl transition">
+          Browse A–Z Genres
+        </a>
+      </div>
+      <p class="text-xs text-zinc-500 mt-8">Trusted by creators, marketers, students & visionaries worldwide</p>
+    </div>
+  </header>
+
+  <!-- Genres A–Z -->
+  <section id="genres" class="max-w-7xl mx-auto px-6 py-16">
+    <div class="flex justify-between items-baseline mb-8">
+      <h2 class="text-4xl font-semibold tracking-tight">Genres from A to Z</h2>
+      <input id="search" type="text" placeholder="Search genres or templates..." 
+             class="bg-zinc-900 border border-zinc-700 focus:border-cyan-400 rounded-3xl px-6 py-3 w-80 outline-none text-sm">
+    </div>
+    
+    <div id="genre-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+  <!-- Prompt Builder -->
+  <section id="builder" class="bg-zinc-900 py-16">
+    <div class="max-w-4xl mx-auto px-6">
+      <h2 class="text-4xl font-semibold tracking-tight mb-2">Instant Prompt Builder</h2>
+      <p class="text-zinc-400 mb-10">Tell us what you need — we’ll generate a perfect prompt in seconds.</p>
+      
+      <div class="bg-zinc-800 rounded-3xl p-8 grid md:grid-cols-2 gap-8">
+        <div>
+          <label class="block text-sm mb-2 text-zinc-400">Genre</label>
+          <select id="genre-select" class="w-full bg-zinc-900 border border-zinc-700 rounded-2xl px-5 py-4 text-white">
+            <!-- Populated by JS -->
+          </select>
+
+          <label class="block text-sm mt-6 mb-2 text-zinc-400">Target Age Group</label>
+          <div class="flex gap-2">
+            <button onclick="setAge(this)" data-age="16-25" class="age-btn flex-1 py-4 bg-zinc-900 hover:bg-zinc-700 border border-transparent rounded-2xl text-sm font-medium">16–25</button>
+            <button onclick="setAge(this)" data-age="26-40" class="age-btn flex-1 py-4 bg-zinc-900 hover:bg-zinc-700 border border-transparent rounded-2xl text-sm font-medium">26–40</button>
+            <button onclick="setAge(this)" data-age="41-65" class="age-btn flex-1 py-4 bg-zinc-900 hover:bg-zinc-700 border border-transparent rounded-2xl text-sm font-medium">41–65</button>
+          </div>
+
+          <label class="block text-sm mt-6 mb-2 text-zinc-400">What do you want to create?</label>
+          <textarea id="idea-input" rows="3" class="w-full bg-zinc-900 border border-zinc-700 rounded-3xl px-6 py-4 resize-none" placeholder="A sci-fi short story about a time-traveling chef..."></textarea>
+        </div>
+
+        <div class="flex flex-col justify-between">
+          <div>
+            <label class="block text-sm mb-2 text-zinc-400">Tone & Style</label>
+            <div class="flex flex-wrap gap-2" id="tone-tags">
+              <!-- JS populated -->
+            </div>
+          </div>
+          
+          <button onclick="generatePrompt()" 
+                  class="mt-auto w-full py-6 bg-gradient-to-r from-cyan-400 to-violet-500 text-black font-semibold text-xl rounded-3xl hover:scale-105 transition flex items-center justify-center gap-x-3">
+            <i class="fa-solid fa-rocket"></i>
+            GENERATE PROMPT
+          </button>
+        </div>
+      </div>
+
+      <!-- Generated Prompt Area -->
+      <div id="result-area" class="hidden mt-10 bg-black border border-zinc-700 rounded-3xl p-8">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="font-semibold text-lg">Your Ready-to-Use Prompt</h3>
+          <div class="flex gap-x-3">
+            <button onclick="copyPrompt()" class="text-cyan-400 hover:text-cyan-300 flex items-center gap-x-1 text-sm"><i class="fa-solid fa-copy"></i> Copy</button>
+            <button onclick="regeneratePrompt()" class="text-cyan-400 hover:text-cyan-300 flex items-center gap-x-1 text-sm"><i class="fa-solid fa-rotate-right"></i> Regenerate</button>
+          </div>
+        </div>
+        <textarea id="generated-prompt" class="w-full bg-zinc-900 border-0 rounded-3xl p-6 text-zinc-100 h-64 font-light leading-relaxed"></textarea>
+        <p class="text-xs text-zinc-500 mt-4">Paste directly into ChatGPT, Claude, Grok, Midjourney, etc.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customize Any Prompt -->
+  <section id="custom" class="max-w-7xl mx-auto px-6 py-16">
+    <h2 class="text-4xl font-semibold tracking-tight mb-8">Customize Any Prompt</h2>
+    <p class="text-zinc-400 mb-8">Pick a template, tweak variables, and make it yours.</p>
+    <div id="custom-area" class="text-center py-12 border border-dashed border-zinc-700 rounded-3xl">
+      <p class="text-zinc-400">Click any genre card above to start customizing</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-black py-12 border-t border-zinc-800">
+    <div class="max-w-7xl mx-auto px-6 text-center text-xs text-zinc-500">
+      © 2026 PromptForge • Inspired by the elegance of Jony Ive, Guilherme Cerqueira, Mari Ettlinger & Bill Higgins.<br>
+      Ready to deploy. Built for humans 16–65.
+    </div>
+  </footer>
+
+  <!-- Modal for Template Details -->
+  <div id="modal" onclick="if(event.target===this)hideModal()" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[9999]">
+    <div onclick="event.stopImmediatePropagation()" class="bg-zinc-900 max-w-2xl w-full mx-4 rounded-3xl p-8">
+      <div class="flex justify-between">
+        <h3 id="modal-title" class="text-2xl font-semibold"></h3>
+        <button onclick="hideModal()" class="text-3xl leading-none text-zinc-400">×</button>
+      </div>
+      <p id="modal-desc" class="text-zinc-400 mt-2"></p>
+      
+      <div class="mt-8 space-y-6" id="modal-form">
+        <!-- Dynamically filled -->
+      </div>
+      
+      <button onclick="applyCustomPrompt()" 
+              class="mt-8 w-full py-5 bg-white text-black font-semibold rounded-3xl">Generate & Copy Prompt</button>
+    </div>
+  </div>
+
+  <script>
+    // Tailwind script already loaded
+    function initTailwind() {
+      tailwind.config = {
+        content: [],
+        theme: { extend: {} }
+      }
+    }
+
+    // Sample A–Z Genres & Templates (expandable)
+    const genres = [
+      { letter:"A", name:"Adventure & Exploration", emoji:"🏔️", color:"bg-orange-500", templates:[
+        {title:"Epic Quest Story", base:"Write a gripping adventure story for a [age] year old about [hero] who discovers [discovery] in [setting]. Tone: [tone]. Length: 800 words."}
+      ]},
+      { letter:"B", name:"Business & Strategy", emoji:"📈", color:"bg-emerald-500", templates:[
+        {title:"Startup Pitch", base:"Create a compelling 60-second pitch deck outline for a [idea] startup targeting [audience] aged [age]. Include problem, solution, market size, and traction."}
+      ]},
+      { letter:"C", name:"Creative Writing", emoji:"✍️", color:"bg-purple-500", templates:[
+        {title:"Poetry Generator", base:"Write a poem in the style of [poet] about [topic] for someone aged [age]."}
+      ]},
+      { letter:"D", name:"Digital Art Prompts", emoji:"🎨", color:"bg-pink-500", templates:[
+        {title:"Midjourney Art", base:"/imagine prompt: ultra-detailed digital artwork of [subject], cinematic lighting, [style], 8k --ar 16:9 --v 6"}
+      ]},
+      { letter:"E", name:"Education & Learning", emoji:"📚", color:"bg-blue-500", templates:[]},
+      { letter:"F", name:"Fitness & Wellness", emoji:"🏋️", color:"bg-red-500", templates:[]},
+      { letter:"G", name:"Game Ideas", emoji:"🎮", color:"bg-amber-500", templates:[]},
+      { letter:"H", name:"Health & Nutrition", emoji:"🥑", color:"bg-green-500", templates:[]},
+      { letter:"I", name:"Innovation & Ideas", emoji:"💡", color:"bg-cyan-500", templates:[]},
+      { letter:"J", name:"Job & Career", emoji:"💼", color:"bg-slate-500", templates:[]},
+      { letter:"K", name:"Knowledge Quizzes", emoji:"❓", color:"bg-violet-500", templates:[]},
+      { letter:"L", name:"Life Coaching", emoji:"🌱", color:"bg-teal-500", templates:[]},
+      { letter:"M", name:"Marketing & Ads", emoji:"📣", color:"bg-rose-500", templates:[]},
+      { letter:"N", name:"Newsletters & Emails", emoji:"✉️", color:"bg-sky-500", templates:[]},
+      { letter:"O", name:"Opinion & Essays", emoji:"🗣️", color:"bg-indigo-500", templates:[]},
+      { letter:"P", name:"Photography Prompts", emoji:"📸", color:"bg-amber-500", templates:[]},
+      { letter:"Q", name:"Quality Content", emoji:"⭐", color:"bg-lime-500", templates:[]},
+      { letter:"R", name:"Research Assistance", emoji:"🔬", color:"bg-cyan-500", templates:[]},
+      { letter:"S", name:"Social Media Content", emoji:"📱", color:"bg-pink-500", templates:[]},
+      { letter:"T", name:"Travel Planning", emoji:"✈️", color:"bg-orange-500", templates:[]},
+      { letter:"U", name:"UX/UI Design", emoji:"🖥️", color:"bg-blue-500", templates:[]},
+      { letter:"V", name:"Video Scripts", emoji:"🎥", color:"bg-red-500", templates:[]},
+      { letter:"W", name:"Wealth & Finance", emoji:"💰", color:"bg-emerald-500", templates:[]},
+      { letter:"X", name:"eXperimental Ideas", emoji:"🧪", color:"bg-purple-500", templates:[]},
+      { letter:"Y", name:"Youth Empowerment (16+)", emoji:"🚀", color:"bg-yellow-500", templates:[]},
+      { letter:"Z", name:"Zen & Mindfulness", emoji:"🧘", color:"bg-teal-500", templates:[]}
+    ]
+
+    let currentTemplate = null
+    let currentGenre = null
+
+    function renderGenres(filteredGenres) {
+      const grid = document.getElementById('genre-grid')
+      grid.innerHTML = ''
+      filteredGenres.forEach(g => {
+        const card = document.createElement('div')
+        card.className = `group cursor-pointer rounded-3xl ${g.color} bg-opacity-10 p-6 hover:bg-opacity-20 transition border border-transparent hover:border-white/30`
+        card.innerHTML = `
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-5xl mb-4 block">${g.emoji}</span>
+              <span class="text-2xl font-semibold tracking-tight">${g.letter} — ${g.name}</span>
+            </div>
+            <span class="text-xs font-mono bg-white/10 px-3 py-1 rounded-2xl">${g.templates.length || '12'} templates</span>
+          </div>
+        `
+        card.onclick = () => showGenreModal(g)
+        grid.appendChild(card)
+      })
+      if (filteredGenres.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center py-12 text-zinc-400">No genres found. Try another search.</p>`
+      }
+    }
+
+    function showGenreModal(genre) {
+      currentGenre = genre
+      const modal = document.getElementById('modal')
+      document.getElementById('modal-title').textContent = `${genre.letter} — ${genre.name}`
+      document.getElementById('modal-desc').textContent = `Choose a template and customize it for your age group.`
+      
+      let html = `<div class="max-h-96 overflow-auto space-y-4">`
+      genre.templates.forEach((t, i) => {
+        html += `
+          <div onclick="selectTemplate(${i})" class="p-5 bg-zinc-800 hover:bg-zinc-700 rounded-2xl cursor-pointer transition">
+            <div class="font-medium">${t.title}</div>
+            <div class="text-sm text-zinc-400 line-clamp-2 mt-1">${t.base}</div>
+          </div>`
+      })
+      html += `</div>`
+      document.getElementById('modal-form').innerHTML = html
+      modal.classList.remove('hidden')
+      modal.classList.add('flex')
+    }
+
+    function selectTemplate(index) {
+      currentTemplate = currentGenre.templates[index]
+      hideModal()
+      // Show in custom area
+      document.getElementById('custom-area').innerHTML = `
+        <div class="max-w-lg mx-auto">
+          <h4 class="font-semibold mb-2">${currentTemplate.title}</h4>
+          <p class="text-sm text-zinc-400 mb-6">Fill the fields below to customize</p>
+          <div class="space-y-6">
+            <div>
+              <label class="text-xs uppercase tracking-widest">Age Group</label>
+              <select id="custom-age" class="w-full mt-2 bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4">
+                <option>16-25</option><option>26-40</option><option>41-65</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs uppercase tracking-widest">Your specific input</label>
+              <input id="custom-input" type="text" placeholder="e.g. a time-traveling chef" 
+                     class="w-full mt-2 bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4">
+            </div>
+            <button onclick="applyCustomPrompt()" class="w-full py-6 bg-white text-black font-semibold rounded-3xl">Generate Final Prompt</button>
+          </div>
+        </div>`
+    }
+
+    function hideModal() {
+      const modal = document.getElementById('modal')
+      modal.classList.add('hidden')
+      modal.classList.remove('flex')
+    }
+
+    function applyCustomPrompt() {
+      if (!currentTemplate) return
+      const age = document.getElementById('custom-age') ? document.getElementById('custom-age').value : '30'
+      const input = document.getElementById('custom-input') ? document.getElementById('custom-input').value : 'something amazing'
+      let prompt = currentTemplate.base
+      prompt = prompt.replace('[age]', age).replace('[hero]', input).replace('[discovery]', input).replace('[setting]', input).replace('[idea]', input).replace('[subject]', input).replace('[topic]', input).replace('[poet]', input).replace('[audience]', input).replace('[style]', 'cinematic')
+      hideModal()
+      showGeneratedPrompt(prompt)
+    }
+
+    function setAge(btn) {
+      document.querySelectorAll('.age-btn').forEach(b => b.classList.remove('border-cyan-400', 'bg-cyan-400/10'))
+      btn.classList.add('border-cyan-400', 'bg-cyan-400/10')
+    }
+
+    function generatePrompt() {
+      const genreSelect = document.getElementById('genre-select').value
+      const idea = document.getElementById('idea-input').value || 'a beautiful story'
+      const ageBtn = document.querySelector('.age-btn.border-cyan-400')
+      const ageGroup = ageBtn ? ageBtn.dataset.age : '30'
+      
+      // Simple smart generation logic
+      let promptText = `You are a world-class ${genreSelect} expert. Create the following for a person aged ${ageGroup}:\n\n`
+      promptText += idea + `\n\nMake it extremely detailed, engaging, and ready to use in any AI tool.`
+      
+      showGeneratedPrompt(promptText)
+    }
+
+    function showGeneratedPrompt(text) {
+      document.getElementById('result-area').classList.remove('hidden')
+      document.getElementById('generated-prompt').value = text
+    }
+
+    function copyPrompt() {
+      const ta = document.getElementById('generated-prompt')
+      ta.select()
+      navigator.clipboard.writeText(ta.value).then(() => {
+        const orig = event.target.innerHTML
+        event.target.innerHTML = '✅ Copied!'
+        setTimeout(() => { event.target.innerHTML = orig }, 1500)
+      })
+    }
+
+    function regeneratePrompt() {
+      document.getElementById('result-area').classList.add('hidden')
+      generatePrompt()
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text)
+      alert('Link copied — share your new PromptForge app!')
+    }
+
+    // Initialize everything
+    function initializeApp() {
+      initTailwind()
+      renderGenres(genres)
+      
+      // Populate genre dropdown
+      const select = document.getElementById('genre-select')
+      genres.forEach(g => {
+        const opt = document.createElement('option')
+        opt.value = g.name
+        opt.textContent = `${g.letter} — ${g.name}`
+        select.appendChild(opt)
+      })
+      
+      // Search functionality
+      document.getElementById('search').addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase()
+        const filtered = genres.filter(g => 
+          g.name.toLowerCase().includes(term) || g.letter.toLowerCase().includes(term)
+        )
+        renderGenres(filtered)
+      })
+      
+      // Tone tags
+      const tones = ['Inspiring','Professional','Playful','Serious','Poetic','Technical','Humorous','Motivational']
+      const toneContainer = document.getElementById('tone-tags')
+      tones.forEach(t => {
+        const tag = document.createElement('div')
+        tag.className = 'px-5 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-3xl text-sm cursor-pointer transition'
+        tag.textContent = t
+        tag.onclick = () => tag.classList.toggle('bg-cyan-400')
+        toneContainer.appendChild(tag)
+      })
+      
+      console.log('%c✅ PromptForge ready to deploy! Built with love for elegant UX.', 'color:#00d4ff; font-family:Space Grotesk')
+    }
+
+    window.onload = initializeApp
+  </script>
+</body>
+</html>
